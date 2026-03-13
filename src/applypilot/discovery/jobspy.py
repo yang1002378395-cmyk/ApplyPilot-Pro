@@ -305,7 +305,11 @@ def search_jobs(
 
     proxy_config = parse_proxy(proxy) if proxy else None
 
-    log.info("Search: \"%s\" in %s | sites=%s | remote=%s", query, location, sites, remote_only)
+    # Pro: support distance/radius parameter
+    distance = search_cfg.get("defaults", {}).get("distance") or search_cfg.get("defaults", {}).get("radius")
+
+    log.info("Search: \"%s\" in %s | sites=%s | remote=%s | distance=%s",
+             query, location, sites, remote_only, distance)
 
     kwargs = {
         "site_name": sites,
@@ -317,6 +321,10 @@ def search_jobs(
         "country_indeed": country_indeed,
         "verbose": 2,
     }
+
+    # Pro: add distance if specified (JobSpy supports it)
+    if distance:
+        kwargs["distance"] = distance
 
     if remote_only:
         kwargs["is_remote"] = True

@@ -400,7 +400,7 @@ def tailor_resume(
             {"role": "user", "content": f"ORIGINAL RESUME:\n{resume_text}\n\n---\n\nTARGET JOB:\n{job_text}\n\nReturn the JSON:"},
         ]
 
-        raw = client.chat(messages, max_tokens=2048, temperature=0.4)
+        raw = client.chat(messages, max_tokens=4096, temperature=0.4)  # Pro: increased from 2048
 
         # Parse JSON from response
         try:
@@ -490,10 +490,11 @@ def run_tailoring(min_score: int = 7, limit: int = 20,
             tailored, report = tailor_resume(resume_text, job, profile,
                                              validation_mode=validation_mode)
 
-            # Build safe filename prefix
+            # Build safe filename prefix (Pro: added job_id to prevent overwrites)
             safe_title = re.sub(r"[^\w\s-]", "", job["title"])[:50].strip().replace(" ", "_")
             safe_site = re.sub(r"[^\w\s-]", "", job["site"])[:20].strip().replace(" ", "_")
-            prefix = f"{safe_site}_{safe_title}"
+            job_id = str(job.get("id", int(time.time() * 1000)))  # fallback to timestamp
+            prefix = f"{safe_site}_{safe_title}_{job_id}"
 
             # Save tailored resume text
             txt_path = TAILORED_DIR / f"{prefix}.txt"
